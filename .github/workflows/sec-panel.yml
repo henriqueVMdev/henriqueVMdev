@@ -5,7 +5,7 @@ on:
     - cron: "15 4 * * *"
   workflow_dispatch:
   push:
-    branches: [main, sec-ctf]  # PREVIEW: tirar sec-ctf antes de publicar
+    branches: [main]
     paths:
       - "sec/**"
       - ".github/workflows/sec-panel.yml"
