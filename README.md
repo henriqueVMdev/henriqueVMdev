@@ -84,7 +84,7 @@ aprendendo:
 Tem uma flag escondida em algum lugar desse perfil, no formato `HVM{...}`. Se achar, [manda numa issue](https://github.com/henriqueVMdev/henriqueVMdev/issues/new?template=ctf.yml) e uma Action confere. Acertou, seu nome entra no hall of fame:
 
 <!-- HOF:START -->
-1. [@henriqueVMdev](https://github.com/henriqueVMdev) · 2026-11-28
+<sub><code>ninguém achou ainda. o primeiro nome fica aqui pra sempre</code></sub>
 <!-- HOF:END -->
 
 ## `$ ssh henrique@anywhere`
