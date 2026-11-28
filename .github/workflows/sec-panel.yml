@@ -62,11 +62,19 @@ jobs:
       - name: trivy
         run: |
           mkdir -p .trivy-cache
+          trivy() {
+            docker run --rm -v "$PWD/$1:/src:ro" -v "$PWD/reports:/out" -v "$PWD/.trivy-cache:/root/.cache" "$TRIVY_IMG" \
+              fs --scanners vuln,secret --format json --quiet "${@:3}" --output "/out/$2.trivy.json" /src
+          }
           for d in work/*/; do
             r=$(basename "$d")
-            docker run --rm -v "$PWD/$d:/src:ro" -v "$PWD/reports:/out" -v "$PWD/.trivy-cache:/root/.cache" "$TRIVY_IMG" \
-              fs --scanners vuln,secret --format json --quiet \
-              --output "/out/${r}.trivy.json" /src || echo "trivy saiu com erro em ${r}"
+            trivy "$d" "$r" && continue
+            # o Maven Central às vezes devolve 429 pro IP do runner; sem rede pra resolver pom pai,
+            # o modo offline ainda olha as dependências com versão explícita e os segredos
+            echo "trivy falhou em ${r}, tentando offline"
+            rm -f "reports/${r}.trivy.json"
+            if trivy "$d" "$r" --offline-scan; then touch "reports/${r}.trivy.partial"
+            else rm -f "reports/${r}.trivy.json"; echo "trivy falhou de novo em ${r}"; fi
           done
 
       - name: gosec (só onde tem Go)

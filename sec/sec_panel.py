@@ -66,9 +66,16 @@ def count_reports(reports_dir):
             total[lvl] += 1
         per_tool[tool] += len(found)
     repo_list = Path(reports_dir, "repos.txt")
+    partial = len(list(Path(reports_dir).glob("*.trivy.partial")))
     if repo_list.exists():
-        repos |= {r.strip() for r in repo_list.read_text().split() if r.strip()}
-    return total, per_tool, len(repos), errors
+        expected = {r.strip() for r in repo_list.read_text().split() if r.strip()}
+        repos |= expected
+        # repo sem relatório de semgrep ou trivy não foi varrido: conta como erro em vez de sumir
+        for r in expected:
+            for tool in ("semgrep", "trivy"):
+                if not Path(reports_dir, f"{r}.{tool}.json").exists():
+                    errors += 1
+    return total, per_tool, len(repos), errors, partial
 
 
 def update_state(prev, total, today):
@@ -84,7 +91,7 @@ def update_state(prev, total, today):
     return state
 
 
-def render(total, per_tool, n_repos, errors, state, versions, now):
+def render(total, per_tool, n_repos, errors, partial, state, versions, now):
     W, H = 860, 400
     crit = total["critical"]
     alert = crit > 0
@@ -125,7 +132,14 @@ def render(total, per_tool, n_repos, errors, state, versions, now):
     A(f'<text class="t" x="56" y="111" fill="{status_col}" font-weight="bold">{status_txt}</text>')
     A(f'<text x="145" y="196" text-anchor="middle" font-size="64" font-weight="bold" fill="{status_col}">{days}</text>')
     A(f'<text class="t d" x="145" y="226" text-anchor="middle">dias sem achado crítico</text>')
-    A(f'<text class="t d" x="145" y="262" text-anchor="middle" font-size="11">{n_repos} repos públicos varridos</text>')
+    A(f'<text class="t d" x="145" y="254" text-anchor="middle" font-size="11">{n_repos} repos públicos varridos</text>')
+    gaps = []
+    if partial:
+        gaps.append(f"{partial} parcia" + ("is" if partial > 1 else "l"))
+    if errors:
+        gaps.append(f"{errors} com erro")
+    if gaps:
+        A(f'<text class="t" x="145" y="272" text-anchor="middle" font-size="11" style="fill:{YELLOW}">{escape(" · ".join(gaps))}</text>')
 
     # painel direito: barras por severidade
     A(f'<rect x="290" y="82" width="550" height="200" rx="6" fill="{PANEL}" stroke="{GRID}"/>')
@@ -163,8 +177,7 @@ def render(total, per_tool, n_repos, errors, state, versions, now):
     A(f'<text class="t" x="560" y="{sy+12}" font-size="11"><tspan class="d">por ferramenta</tspan></text>')
     A(f'<text class="t" x="560" y="{sy+30}" font-size="11">{escape(tools)}</text>')
     stamp = now.strftime("%Y-%m-%d %H:%M UTC")
-    extra = f"  ·  {errors} scan com erro" if errors else ""
-    A(f'<text class="t d" x="560" y="{sy+48}" font-size="10">última varredura {stamp}{escape(extra)}</text>')
+    A(f'<text class="t d" x="560" y="{sy+48}" font-size="10">última varredura {stamp}</text>')
     A(f'<text class="t d" x="20" y="{H-12}" font-size="10">{escape(versions)}  ·  só contagens; detalhe de achado não é publicado</text>')
     A('</svg>')
     return "\n".join(s)
@@ -183,23 +196,23 @@ def main():
         rnd = random.Random(7)
         total = {"critical": 0, "high": 3, "medium": 11, "low": 27}
         per_tool = {"semgrep": 18, "trivy": 23, "gosec": 0}
-        n_repos, errors = 14, 0
+        n_repos, errors, partial = 14, 0, 0
         prev = {"first_scan": "2026-11-01", "history": [
             {"date": f"2026-11-{d:02d}", "critical": 0, "high": rnd.randint(2, 6),
              "medium": rnd.randint(8, 16), "low": rnd.randint(20, 35)} for d in range(1, 26)]}
     else:
-        total, per_tool, n_repos, errors = count_reports(args.reports)
+        total, per_tool, n_repos, errors, partial = count_reports(args.reports)
         prev = load_json(args.state) or {}
 
     state = update_state(prev, total, now.date())
     versions = os.environ.get("SCANNER_VERSIONS", "semgrep · trivy · gosec")
-    svg = render(total, per_tool, n_repos, errors, state, versions, now)
+    svg = render(total, per_tool, n_repos, errors, partial, state, versions, now)
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "sec-panel.svg").write_text(svg, encoding="utf-8")
     (out / "sec-state.json").write_text(json.dumps(state, indent=1), encoding="utf-8")
-    print(f"repos={n_repos} total={total} per_tool={per_tool} errors={errors} days_clean={state['days_clean']}")
+    print(f"repos={n_repos} total={total} per_tool={per_tool} errors={errors} partial={partial} days_clean={state['days_clean']}")
 
 
 if __name__ == "__main__":
