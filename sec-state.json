@@ -1,0 +1,63 @@
+{
+ "first_scan": "2026-11-26",
+ "last_critical": "2026-12-05",
+ "history": [
+  {
+   "date": "2026-11-26",
+   "critical": 1,
+   "high": 65,
+   "medium": 132,
+   "low": 20
+  },
+  {
+   "date": "2026-11-28",
+   "critical": 1,
+   "high": 83,
+   "medium": 149,
+   "low": 22
+  },
+  {
+   "date": "2026-11-29",
+   "critical": 1,
+   "high": 82,
+   "medium": 148,
+   "low": 22
+  },
+  {
+   "date": "2026-11-30",
+   "critical": 1,
+   "high": 82,
+   "medium": 148,
+   "low": 22
+  },
+  {
+   "date": "2026-12-01",
+   "critical": 1,
+   "high": 84,
+   "medium": 153,
+   "low": 22
+  },
+  {
+   "date": "2026-12-03",
+   "critical": 1,
+   "high": 83,
+   "medium": 151,
+   "low": 21
+  },
+  {
+   "date": "2026-12-04",
+   "critical": 1,
+   "high": 85,
+   "medium": 153,
+   "low": 21
+  },
+  {
+   "date": "2026-12-05",
+   "critical": 1,
+   "high": 85,
+   "medium": 153,
+   "low": 21
+  }
+ ],
+ "days_clean": 0
+}
