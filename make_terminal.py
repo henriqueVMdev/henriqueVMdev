@@ -31,12 +31,7 @@ LINES = [
     (22, 10.6, [("", "  9090/tcp  "), ("y", "filtered  "), ("", "Go "), ("dim", "(aprendendo)")]),
     (22, 11.0, [("", "   443/tcp  "), ("y", "filtered  "), ("", "AppSec "), ("dim", "(PortSwigger, OWASP)")]),
 
-    # tem uma flag aqui. ela pisca por um instante antes do "Permission denied"
-    (36, 11.8, ["P", ("", "cat .env.bak")]),
-    (26, 12.5, [("", "  FLAG_B64=SFZNe3YxM3dfczB1cmMzXzFzX3IzYzBufQ==")], "flash"),
-    (0,  12.85, [("r", "  cat: .env.bak: Permission denied")]),
-
-    (36, 13.6, ["P", ("CURSOR", "")]),
+    (36, 11.8, ["P", ("CURSOR", "")]),
 ]
 
 y = 64
